@@ -1,7 +1,6 @@
 #!/usr/bin/env sh
 set -eu
 
-mkdir -p /var/data
 mkdir -p bootstrap/cache
 mkdir -p storage/framework/cache
 mkdir -p storage/framework/sessions
@@ -19,5 +18,7 @@ php artisan migrate --force
 if [ "${RENDER_SEED_DATABASE:-false}" = "true" ]; then
   php artisan db:seed --force
 fi
+
+php artisan optimize
 
 exec php artisan serve --host=0.0.0.0 --port="${PORT:-10000}"
