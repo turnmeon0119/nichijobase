@@ -47,6 +47,27 @@ class ArticleApiTest extends TestCase
         ]);
     }
 
+    public function test_it_generates_slug_when_omitted(): void
+    {
+        $response = $this->withHeaders($this->adminHeaders())
+            ->postJson('/api/articles', [
+                'title' => '日本語だけの記事タイトル',
+                'body' => '本文テキスト',
+                'type' => 'episode',
+                'is_public' => false,
+            ]);
+
+        $response->assertCreated();
+
+        $slug = (string) $response->json('data.slug');
+
+        $this->assertMatchesRegularExpression('/^article-\d{8}-\d{6}(?:-\d+)?$/', $slug);
+        $this->assertDatabaseHas('articles', [
+            'title' => '日本語だけの記事タイトル',
+            'slug' => $slug,
+        ]);
+    }
+
     public function test_it_creates_article_with_image(): void
     {
         $this->mock(CloudinaryImageService::class, function ($mock): void {
@@ -66,7 +87,7 @@ class ArticleApiTest extends TestCase
                 'type' => 'episode',
                 'published_at' => '2026-04-16 12:00:00',
                 'is_public' => true,
-                'image' => UploadedFile::fake()->create('article.jpg', 10, 'image/jpeg'),
+                'image' => UploadedFile::fake()->create('article.jpg', 6000, 'image/jpeg'),
             ]);
 
         $response

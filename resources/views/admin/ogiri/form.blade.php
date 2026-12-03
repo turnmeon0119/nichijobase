@@ -137,7 +137,7 @@
                     <label>
                         お題画像
                         <input type="file" name="image" accept="image/png,image/jpeg,image/webp">
-                        <span class="hint">jpeg / png / webp、5MBまで。未設定でも作成できます。</span>
+                        <span class="hint">JPEG / PNG / WebP、10MBまで。未設定でも作成できます。</span>
                     </label>
 
                     <label>
@@ -167,5 +167,6 @@
                 </form>
             </section>
         </main>
+        @include('shared.image-upload-limits')
     </body>
 </html>

@@ -56,6 +56,22 @@ class AdminNewsPageTest extends TestCase
         ]);
     }
 
+    public function test_admin_can_create_news_item_without_entering_slug(): void
+    {
+        $response = $this->withSession(['admin_web_token' => config('app.admin_api_token')])
+            ->post('/admin/news', [
+                'title' => '日本語だけのお知らせ',
+                'slug' => '',
+                'body' => 'News本文',
+                'is_public' => '0',
+            ]);
+
+        $item = NewsItem::query()->where('title', '日本語だけのお知らせ')->firstOrFail();
+
+        $response->assertRedirect(route('admin.news.edit', $item));
+        $this->assertMatchesRegularExpression('/^news-\d{8}-\d{6}(?:-\d+)?$/', $item->slug);
+    }
+
     public function test_admin_can_edit_news_item(): void
     {
         $item = NewsItem::query()->create([

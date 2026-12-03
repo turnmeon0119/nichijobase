@@ -8,6 +8,20 @@ use Illuminate\Validation\Rule;
 
 class UpdateArticleRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('slug') && ! $this->filled('slug')) {
+            $article = $this->route('article');
+            $currentSlug = $article instanceof Article
+                ? $article->slug
+                : (string) $this->route('slug');
+
+            if ($currentSlug !== '') {
+                $this->merge(['slug' => $currentSlug]);
+            }
+        }
+    }
+
     public function authorize(): bool
     {
         return true;
@@ -39,14 +53,14 @@ class UpdateArticleRequest extends FormRequest
                 $uniqueSlug,
             ],
             'excerpt' => ['nullable', 'string'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:5120'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:'.config('uploads.image_max_kilobytes')],
             'image_caption' => ['nullable', 'string', 'max:160'],
             'body' => ['nullable', 'string'],
             'blocks' => ['nullable', 'array'],
             'blocks.*.id' => ['nullable', 'integer'],
             'blocks.*.type' => ['required_with:blocks', Rule::in(['text', 'image'])],
             'blocks.*.body' => ['nullable', 'string'],
-            'blocks.*.image' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:5120'],
+            'blocks.*.image' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:'.config('uploads.image_max_kilobytes')],
             'blocks.*.image_caption' => ['nullable', 'string', 'max:160'],
             'type' => ['nullable', Rule::in(['episode', 'editorial'])],
             'published_at' => ['nullable', 'date'],

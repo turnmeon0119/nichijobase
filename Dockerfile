@@ -1,5 +1,7 @@
 FROM php:8.4-cli
 
+COPY docker/php-upload.ini /usr/local/etc/php/conf.d/uploads.ini
+
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
     git unzip libzip-dev libpng-dev libonig-dev libicu-dev libsqlite3-dev \

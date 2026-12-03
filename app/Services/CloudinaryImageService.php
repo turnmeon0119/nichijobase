@@ -6,6 +6,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
+use Throwable;
 
 class CloudinaryImageService
 {
@@ -15,12 +16,22 @@ class CloudinaryImageService
         $timestamp = time();
         $parameters = ['folder' => $folder, 'timestamp' => $timestamp];
 
-        $response = Http::attach('file', $image->get(), $image->getClientOriginalName())
-            ->post("https://api.cloudinary.com/v1_1/{$cloudName}/image/upload", [
-                ...$parameters,
-                'api_key' => config('services.cloudinary.api_key'),
-                'signature' => $this->signature($parameters),
+        try {
+            $response = Http::timeout(60)
+                ->retry(2, 300)
+                ->attach('file', $image->get(), $image->getClientOriginalName())
+                ->post("https://api.cloudinary.com/v1_1/{$cloudName}/image/upload", [
+                    ...$parameters,
+                    'api_key' => config('services.cloudinary.api_key'),
+                    'signature' => $this->signature($parameters),
+                ]);
+        } catch (Throwable $exception) {
+            Log::warning('Cloudinary image upload request failed.', [
+                'message' => $exception->getMessage(),
             ]);
+
+            throw new RuntimeException('画像のアップロードに失敗しました。時間をおいて再度お試しください。', previous: $exception);
+        }
 
         if ($response->failed()) {
             Log::warning('Cloudinary image upload failed.', [

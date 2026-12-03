@@ -2,11 +2,28 @@
 
 namespace App\Http\Requests;
 
+use App\Models\NewsItem;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class StoreNewsItemRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        if (! $this->filled('slug')) {
+            $base = Str::slug((string) $this->input('title')) ?: 'news-'.now()->format('Ymd-His');
+            $slug = $base;
+            $suffix = 2;
+
+            while (NewsItem::query()->where('slug', $slug)->exists()) {
+                $slug = $base.'-'.$suffix++;
+            }
+
+            $this->merge(['slug' => $slug]);
+        }
+    }
+
     public function authorize(): bool
     {
         return true;
@@ -25,7 +42,7 @@ class StoreNewsItemRequest extends FormRequest
             'blocks.*.id' => ['nullable', 'integer'],
             'blocks.*.type' => ['required_with:blocks', Rule::in(['text', 'image'])],
             'blocks.*.body' => ['nullable', 'string'],
-            'blocks.*.image' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:5120'],
+            'blocks.*.image' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:'.config('uploads.image_max_kilobytes')],
             'blocks.*.image_caption' => ['nullable', 'string', 'max:160'],
             'is_public' => ['sometimes', 'boolean'],
             'published_at' => ['nullable', 'date'],

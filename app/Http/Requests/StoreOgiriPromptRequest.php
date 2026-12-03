@@ -19,7 +19,7 @@ class StoreOgiriPromptRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:160'],
             'body' => ['nullable', 'string', 'max:2000'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:5120'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:'.config('uploads.image_max_kilobytes')],
             'is_public' => ['sometimes', 'boolean'],
             'published_at' => ['nullable', 'date'],
         ];

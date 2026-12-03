@@ -8,6 +8,17 @@ use Illuminate\Validation\Rule;
 
 class UpdateNewsItemRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('slug') && ! $this->filled('slug')) {
+            $newsItem = $this->route('newsItem');
+
+            if ($newsItem instanceof NewsItem) {
+                $this->merge(['slug' => $newsItem->slug]);
+            }
+        }
+    }
+
     public function authorize(): bool
     {
         return true;
@@ -33,7 +44,7 @@ class UpdateNewsItemRequest extends FormRequest
             'blocks.*.id' => ['nullable', 'integer'],
             'blocks.*.type' => ['required_with:blocks', Rule::in(['text', 'image'])],
             'blocks.*.body' => ['nullable', 'string'],
-            'blocks.*.image' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:5120'],
+            'blocks.*.image' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:'.config('uploads.image_max_kilobytes')],
             'blocks.*.image_caption' => ['nullable', 'string', 'max:160'],
             'is_public' => ['sometimes', 'boolean'],
             'published_at' => ['nullable', 'date'],

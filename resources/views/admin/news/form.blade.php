@@ -107,9 +107,9 @@
                     </label>
 
                     <label>
-                        slug
-                        <input type="text" name="slug" value="{{ old('slug', $item?->slug) }}" maxlength="255" required>
-                        <span class="hint">URLに使う英数字・ハイフン・アンダースコア（例: event-notice）</span>
+                        URL名（slug・任意）
+                        <input type="text" name="slug" value="{{ old('slug', $item?->slug) }}" maxlength="255" placeholder="空欄の場合は自動生成">
+                        <span class="hint">通常は空欄で大丈夫です。指定する場合は英数字・ハイフン・アンダースコアを使います。</span>
                     </label>
 
                     <section class="block-editor" aria-label="News本文ブロック">
@@ -152,7 +152,7 @@
                                         <label class="image-upload-row">
                                             画像
                                             <input class="block-image-input" type="file" name="blocks[{{ $index }}][image]" accept="image/jpeg,image/png,image/webp">
-                                            <span class="hint">差し替える場合だけ選択してください。JPEG / PNG / WebP、5MBまで。</span>
+                                            <span class="hint">差し替える場合だけ選択してください。JPEG / PNG / WebP、10MBまで。</span>
                                         </label>
                                         <label class="inline-label">
                                             <span class="inline-label-title">画像下の説明</span>
@@ -217,7 +217,7 @@
                 <label class="image-upload-row">
                     画像
                     <input class="block-image-input" type="file" name="blocks[__INDEX__][image]" accept="image/jpeg,image/png,image/webp">
-                    <span class="hint">JPEG / PNG / WebP、5MBまで。</span>
+                    <span class="hint">JPEG / PNG / WebP、10MBまで。</span>
                 </label>
                 <label class="inline-label">
                     <span class="inline-label-title">画像下の説明</span>
@@ -225,6 +225,8 @@
                 </label>
             </div>
         </template>
+
+        @include('shared.image-upload-limits')
 
         <script>
             const blocksRoot = document.getElementById('news-blocks');
