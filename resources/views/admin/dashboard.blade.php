@@ -112,6 +112,10 @@
                         <strong>News管理</strong>
                         <span>お知らせ・更新情報・イベント告知を作成します。</span>
                     </a>
+                    <a class="link" href="{{ route('admin.meetings.index') }}">
+                        <strong>地下室・ミーティング記録</strong>
+                        <span>Podcastになる前の話し合いと決定事項を記録します。</span>
+                    </a>
                     <a class="link" href="{{ route('admin.board.index') }}">
                         <strong>掲示板管理</strong>
                         <span>スレッドや返信を確認し、必要に応じて削除します。</span>

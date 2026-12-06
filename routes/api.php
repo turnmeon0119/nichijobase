@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\BoardPostController;
 use App\Http\Controllers\Api\BoardThreadController;
 use App\Http\Controllers\Api\HitokotoCommentController;
 use App\Http\Controllers\Api\HitokotoPostController;
+use App\Http\Controllers\Api\MeetingNoteController;
 use App\Http\Controllers\Api\NewsItemController;
 use App\Http\Controllers\Api\OgiriAnswerController;
 use App\Http\Controllers\Api\OgiriPromptController;
@@ -22,6 +23,8 @@ Route::post('/articles/{slug}/reactions', [ArticleReactionController::class, 'st
 Route::get('/articles/{slug}', [ArticleController::class, 'show']);
 Route::get('/news', [NewsItemController::class, 'index']);
 Route::get('/news/{slug}', [NewsItemController::class, 'show']);
+Route::get('/meeting-notes', [MeetingNoteController::class, 'index']);
+Route::get('/meeting-notes/{slug}', [MeetingNoteController::class, 'show']);
 Route::get('/articles/{slug}/thread', [BoardThreadController::class, 'showByArticle']);
 Route::get('/threads', [BoardThreadController::class, 'index']);
 Route::get('/threads/{thread}', [BoardThreadController::class, 'show']);

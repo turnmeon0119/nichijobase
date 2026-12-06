@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminArticleCommentPageController;
 use App\Http\Controllers\AdminArticlePageController;
+use App\Http\Controllers\AdminMeetingNotePageController;
 use App\Http\Controllers\AdminNewsPageController;
 use App\Http\Controllers\AdminOgiriPageController;
 use App\Http\Controllers\BoardPageController;
@@ -31,6 +32,12 @@ Route::middleware('admin.web.token')->group(function (): void {
     Route::get('/admin/news/{newsItem}/edit', [AdminNewsPageController::class, 'edit'])->name('admin.news.edit');
     Route::put('/admin/news/{newsItem}', [AdminNewsPageController::class, 'update'])->name('admin.news.update');
     Route::delete('/admin/news/{newsItem}', [AdminNewsPageController::class, 'destroy'])->name('admin.news.destroy');
+    Route::get('/admin/meetings', [AdminMeetingNotePageController::class, 'index'])->name('admin.meetings.index');
+    Route::get('/admin/meetings/create', [AdminMeetingNotePageController::class, 'create'])->name('admin.meetings.create');
+    Route::post('/admin/meetings', [AdminMeetingNotePageController::class, 'store'])->name('admin.meetings.store');
+    Route::get('/admin/meetings/{meetingNote}/edit', [AdminMeetingNotePageController::class, 'edit'])->name('admin.meetings.edit');
+    Route::put('/admin/meetings/{meetingNote}', [AdminMeetingNotePageController::class, 'update'])->name('admin.meetings.update');
+    Route::delete('/admin/meetings/{meetingNote}', [AdminMeetingNotePageController::class, 'destroy'])->name('admin.meetings.destroy');
     Route::get('/admin/ogiri', [AdminOgiriPageController::class, 'index'])->name('admin.ogiri.index');
     Route::get('/admin/ogiri/create', [AdminOgiriPageController::class, 'create'])->name('admin.ogiri.create');
     Route::post('/admin/ogiri', [AdminOgiriPageController::class, 'store'])->name('admin.ogiri.store');
