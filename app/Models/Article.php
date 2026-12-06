@@ -15,6 +15,7 @@ class Article extends Model
 
     protected $fillable = [
         'title',
+        'creator_credit',
         'slug',
         'excerpt',
         'image_url',

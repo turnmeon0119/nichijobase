@@ -334,10 +334,14 @@
                     </label>
 
                     <label>
-                        URL名（slug・任意）
-                        <input type="text" name="slug" value="{{ old('slug', $article?->slug) }}" maxlength="255" placeholder="空欄の場合は自動生成">
-                        <span class="hint">通常は空欄で大丈夫です。指定する場合は英数字・ハイフン・アンダースコアを使います。公開後に変えるとURLも変わります。</span>
+                        投稿者・制作者（クレジット）
+                        <input type="text" name="creator_credit" value="{{ old('creator_credit', $article?->creator_credit) }}" maxlength="255" placeholder="例：文・写真：廣澤純平">
+                        <span class="hint">記事一覧と記事詳細に表示されます。複数人や役割も自由に入力できます。</span>
                     </label>
+
+                    @if ($article)
+                        <p class="hint">記事URL：<code>{{ $article->slug }}</code></p>
+                    @endif
 
                     <label>
                         アイキャッチ画像

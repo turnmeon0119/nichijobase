@@ -118,7 +118,7 @@ class AdminArticlePageTest extends TestCase
         $response = $this->withSession(['admin_web_token' => config('app.admin_api_token')])
             ->post('/admin/articles', [
                 'title' => '下書き記事',
-                'slug' => 'draft-article',
+                'creator_credit' => '文・写真：テスト制作者',
                 'excerpt' => '概要',
                 'body' => '本文',
                 'type' => 'editorial',
@@ -126,12 +126,13 @@ class AdminArticlePageTest extends TestCase
                 'is_public' => '0',
             ]);
 
-        $article = Article::query()->where('slug', 'draft-article')->firstOrFail();
+        $article = Article::query()->where('title', '下書き記事')->firstOrFail();
 
         $response->assertRedirect(route('admin.articles.edit', $article));
         $this->assertDatabaseHas('articles', [
             'id' => $article->id,
             'title' => '下書き記事',
+            'creator_credit' => '文・写真：テスト制作者',
             'is_public' => false,
         ]);
     }

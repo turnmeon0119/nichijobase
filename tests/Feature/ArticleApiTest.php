@@ -26,6 +26,7 @@ class ArticleApiTest extends TestCase
     {
         $payload = [
             'title' => '新規記事タイトル',
+            'creator_credit' => '文：API制作者',
             'slug' => 'new-article-title',
             'excerpt' => '概要テキスト',
             'body' => '本文テキスト',
@@ -39,11 +40,13 @@ class ArticleApiTest extends TestCase
 
         $response
             ->assertCreated()
-            ->assertJsonPath('data.slug', 'new-article-title');
+            ->assertJsonPath('data.slug', 'new-article-title')
+            ->assertJsonPath('data.creator_credit', '文：API制作者');
 
         $this->assertDatabaseHas('articles', [
             'slug' => 'new-article-title',
             'title' => '新規記事タイトル',
+            'creator_credit' => '文：API制作者',
         ]);
     }
 
@@ -187,7 +190,7 @@ class ArticleApiTest extends TestCase
             ->assertOk()
             ->assertJsonStructure([
                 'data' => [
-                    '*' => ['id', 'title', 'slug', 'excerpt', 'image_url', 'type', 'published_at', 'board_thread_id'],
+                    '*' => ['id', 'title', 'creator_credit', 'slug', 'excerpt', 'image_url', 'type', 'published_at', 'board_thread_id'],
                 ],
             ]);
     }
@@ -244,7 +247,7 @@ class ArticleApiTest extends TestCase
         $response
             ->assertOk()
             ->assertJsonStructure([
-                'data' => ['id', 'title', 'slug', 'body', 'excerpt', 'image_url', 'type', 'published_at', 'view_count', 'board_thread_id'],
+                'data' => ['id', 'title', 'creator_credit', 'slug', 'body', 'excerpt', 'image_url', 'type', 'published_at', 'view_count', 'board_thread_id'],
             ]);
 
         $this->assertDatabaseCount('page_views', 1);

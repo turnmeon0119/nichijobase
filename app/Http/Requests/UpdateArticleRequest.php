@@ -44,6 +44,7 @@ class UpdateArticleRequest extends FormRequest
 
         return [
             'title' => ['sometimes', 'required', 'string', 'max:255'],
+            'creator_credit' => ['nullable', 'string', 'max:255'],
             'slug' => [
                 'sometimes',
                 'required',

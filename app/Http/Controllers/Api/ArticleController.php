@@ -20,6 +20,7 @@ class ArticleController extends Controller
         return [
             'id' => $article->id,
             'title' => $article->title,
+            'creator_credit' => $article->creator_credit,
             'slug' => $article->slug,
             'image_url' => $article->image_url,
             'image_caption' => $article->image_caption,
@@ -128,7 +129,7 @@ class ArticleController extends Controller
         $query->orderByDesc('published_at');
 
         $columns = [
-            'id', 'title', 'slug', 'excerpt', 'image_url', 'image_caption', 'type', 'published_at',
+            'id', 'title', 'creator_credit', 'slug', 'excerpt', 'image_url', 'image_caption', 'type', 'published_at',
             'like_count', 'empathy_count', 'useful_count',
         ];
 
@@ -159,6 +160,7 @@ class ArticleController extends Controller
         return [
             'id' => $article->id,
             'title' => $article->title,
+            'creator_credit' => $article->creator_credit,
             'slug' => $article->slug,
             'excerpt' => $article->excerpt,
             'image_url' => $article->image_url,
@@ -190,6 +192,7 @@ class ArticleController extends Controller
             'data' => [
                 'id' => $article->id,
                 'title' => $article->title,
+                'creator_credit' => $article->creator_credit,
                 'slug' => $article->slug,
                 'body' => $article->body,
                 'excerpt' => $article->excerpt,
