@@ -110,4 +110,16 @@ class MeetingNoteTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.summary', '編集後の内容です。');
     }
+
+    public function test_custom_domain_can_submit_meeting_notes_across_origins(): void
+    {
+        $this->withHeaders([
+            'Origin' => 'https://nichijobase.com',
+            'Access-Control-Request-Method' => 'POST',
+            'Access-Control-Request-Headers' => 'content-type',
+        ])->options('/api/meeting-notes')
+            ->assertNoContent()
+            ->assertHeader('Access-Control-Allow-Origin', 'https://nichijobase.com')
+            ->assertHeader('Access-Control-Allow-Methods', 'POST');
+    }
 }
