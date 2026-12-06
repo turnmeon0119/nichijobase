@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Article;
+use App\Models\Author;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -115,9 +116,12 @@ class AdminArticlePageTest extends TestCase
 
     public function test_admin_can_create_draft_article(): void
     {
+        $author = Author::query()->where('slug', 'ga-james')->firstOrFail();
+
         $response = $this->withSession(['admin_web_token' => config('app.admin_api_token')])
             ->post('/admin/articles', [
                 'title' => '下書き記事',
+                'author_id' => $author->id,
                 'creator_credit' => '文・写真：テスト制作者',
                 'excerpt' => '概要',
                 'body' => '本文',
@@ -133,8 +137,19 @@ class AdminArticlePageTest extends TestCase
             'id' => $article->id,
             'title' => '下書き記事',
             'creator_credit' => '文・写真：テスト制作者',
+            'author_id' => $author->id,
             'is_public' => false,
         ]);
+    }
+
+    public function test_article_form_lists_registered_authors(): void
+    {
+        $this->withSession(['admin_web_token' => config('app.admin_api_token')])
+            ->get('/admin/articles/create')
+            ->assertOk()
+            ->assertSee('オズ')
+            ->assertSee('が☆ジェームズ')
+            ->assertSee('PeckWillMadeIt');
     }
 
     public function test_admin_can_edit_and_publish_article(): void

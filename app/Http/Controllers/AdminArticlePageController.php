@@ -6,6 +6,7 @@ use App\Http\Requests\StoreArticleRequest;
 use App\Http\Requests\UpdateArticleRequest;
 use App\Models\Article;
 use App\Models\ArticleBlock;
+use App\Models\Author;
 use App\Services\CloudinaryImageService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -84,6 +85,7 @@ class AdminArticlePageController extends Controller
     {
         return view('admin.articles.form', [
             'article' => null,
+            'authors' => $this->authors(),
         ]);
     }
 
@@ -119,7 +121,8 @@ class AdminArticlePageController extends Controller
     public function edit(Article $article): View
     {
         return view('admin.articles.form', [
-            'article' => $article->load('blocks'),
+            'article' => $article->load(['blocks', 'author']),
+            'authors' => $this->authors(),
         ]);
     }
 
@@ -207,6 +210,15 @@ class AdminArticlePageController extends Controller
         }
 
         return $request->boolean('is_public');
+    }
+
+    private function authors()
+    {
+        return Author::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get(['id', 'name']);
     }
 
     private function statusMessage(string $resource, string $saveMode, string $default): string

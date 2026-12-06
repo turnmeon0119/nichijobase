@@ -17,10 +17,13 @@ class ArticleController extends Controller
 
     private function formatArticle(Article $article): array
     {
+        $article->loadMissing('author');
+
         return [
             'id' => $article->id,
             'title' => $article->title,
             'creator_credit' => $article->creator_credit,
+            'author' => $this->formatAuthor($article),
             'slug' => $article->slug,
             'image_url' => $article->image_url,
             'image_caption' => $article->image_caption,
@@ -110,6 +113,7 @@ class ArticleController extends Controller
     public function index(Request $request): JsonResponse
     {
         $query = Article::query()
+            ->with('author:id,name,slug')
             ->with('boardThread:id,article_id')
             ->withCount('comments')
             ->withMax('comments as latest_comment_at', 'created_at')
@@ -129,7 +133,7 @@ class ArticleController extends Controller
         $query->orderByDesc('published_at');
 
         $columns = [
-            'id', 'title', 'creator_credit', 'slug', 'excerpt', 'image_url', 'image_caption', 'type', 'published_at',
+            'id', 'title', 'creator_credit', 'author_id', 'slug', 'excerpt', 'image_url', 'image_caption', 'type', 'published_at',
             'like_count', 'empathy_count', 'useful_count',
         ];
 
@@ -161,6 +165,7 @@ class ArticleController extends Controller
             'id' => $article->id,
             'title' => $article->title,
             'creator_credit' => $article->creator_credit,
+            'author' => $this->formatAuthor($article),
             'slug' => $article->slug,
             'excerpt' => $article->excerpt,
             'image_url' => $article->image_url,
@@ -179,7 +184,7 @@ class ArticleController extends Controller
     public function show(string $slug): JsonResponse
     {
         $article = Article::query()
-            ->with('blocks')
+            ->with(['author:id,name,slug', 'blocks'])
             ->withCount('comments')
             ->withMax('comments as latest_comment_at', 'created_at')
             ->published()
@@ -193,6 +198,7 @@ class ArticleController extends Controller
                 'id' => $article->id,
                 'title' => $article->title,
                 'creator_credit' => $article->creator_credit,
+                'author' => $this->formatAuthor($article),
                 'slug' => $article->slug,
                 'body' => $article->body,
                 'excerpt' => $article->excerpt,
@@ -210,5 +216,21 @@ class ArticleController extends Controller
                 'blocks' => $this->formatArticle($article)['blocks'],
             ],
         ]);
+    }
+
+    /**
+     * @return array{id: int, name: string, slug: string}|null
+     */
+    private function formatAuthor(Article $article): ?array
+    {
+        if (! $article->author) {
+            return null;
+        }
+
+        return [
+            'id' => $article->author->id,
+            'name' => $article->author->name,
+            'slug' => $article->author->slug,
+        ];
     }
 }

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\ArticleCommentController;
 use App\Http\Controllers\Api\ArticleController;
 use App\Http\Controllers\Api\ArticleReactionController;
+use App\Http\Controllers\Api\AuthorController;
 use App\Http\Controllers\Api\BoardPostController;
 use App\Http\Controllers\Api\BoardThreadController;
 use App\Http\Controllers\Api\HitokotoCommentController;
@@ -13,6 +14,8 @@ use App\Http\Controllers\Api\OgiriPromptController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/articles', [ArticleController::class, 'index']);
+Route::get('/authors', [AuthorController::class, 'index']);
+Route::get('/authors/{slug}', [AuthorController::class, 'show']);
 Route::get('/articles/{slug}/comments', [ArticleCommentController::class, 'index']);
 Route::post('/articles/{slug}/comments', [ArticleCommentController::class, 'store'])->middleware('throttle:30,1');
 Route::post('/articles/{slug}/reactions', [ArticleReactionController::class, 'store'])->middleware('throttle:30,1');

@@ -334,9 +334,20 @@
                     </label>
 
                     <label>
-                        投稿者・制作者（クレジット）
-                        <input type="text" name="creator_credit" value="{{ old('creator_credit', $article?->creator_credit) }}" maxlength="255" placeholder="例：文：編集部 / 写真：ゲスト">
-                        <span class="hint">記事一覧と記事詳細に表示されます。複数人や役割も自由に入力できます。</span>
+                        投稿者
+                        <select name="author_id">
+                            <option value="">選択してください</option>
+                            @foreach ($authors as $author)
+                                <option value="{{ $author->id }}" @selected((string) old('author_id', $article?->author_id) === (string) $author->id)>{{ $author->name }}</option>
+                            @endforeach
+                        </select>
+                        <span class="hint">公開ページでは「by 投稿者名」と表示され、投稿者別の記事一覧へリンクします。</span>
+                    </label>
+
+                    <label>
+                        補足クレジット（任意）
+                        <input type="text" name="creator_credit" value="{{ old('creator_credit', $article?->creator_credit) }}" maxlength="255" placeholder="例：写真：ゲスト">
+                        <span class="hint">過去記事との互換用です。投稿者を選択した場合、公開ページでは投稿者名が優先されます。</span>
                     </label>
 
                     @if ($article)

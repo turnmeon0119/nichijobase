@@ -37,6 +37,7 @@ class StoreArticleRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'creator_credit' => ['nullable', 'string', 'max:255'],
+            'author_id' => ['nullable', 'integer', 'exists:authors,id'],
             'slug' => ['required', 'string', 'max:255', 'alpha_dash', 'unique:articles,slug'],
             'excerpt' => ['nullable', 'string'],
             'image' => ['nullable', 'file', 'mimes:'.config('uploads.image_mimes'), 'max:'.config('uploads.image_max_kilobytes')],
