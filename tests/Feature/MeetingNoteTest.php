@@ -75,4 +75,39 @@ class MeetingNoteTest extends TestCase
             ->assertOk()
             ->assertSee('地下室・ミーティング記録');
     }
+
+    public function test_basement_can_publish_and_edit_a_meeting_note_without_admin_token(): void
+    {
+        $payload = [
+            'title' => '地下室から投稿した会議',
+            'meeting_date' => '2026-12-06',
+            'participants' => 'メンバーA、メンバーB',
+            'summary' => '収録前に話したことです。',
+            'decisions' => '次回のテーマを決めました。',
+            'stage' => 'planning',
+        ];
+
+        $created = $this->postJson('/api/meeting-notes', $payload)
+            ->assertCreated()
+            ->assertJsonPath('data.title', '地下室から投稿した会議')
+            ->assertJsonPath('data.summary', '収録前に話したことです。');
+
+        $slug = $created->json('data.slug');
+        $note = MeetingNote::query()->where('slug', $slug)->firstOrFail();
+        $this->assertTrue($note->is_public);
+        $this->assertNotNull($note->published_at);
+
+        $this->putJson('/api/meeting-notes/'.$slug, [
+            ...$payload,
+            'title' => '編集した会議タイトル',
+            'summary' => '編集後の内容です。',
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.title', '編集した会議タイトル')
+            ->assertJsonPath('data.summary', '編集後の内容です。');
+
+        $this->getJson('/api/meeting-notes/'.$slug)
+            ->assertOk()
+            ->assertJsonPath('data.summary', '編集後の内容です。');
+    }
 }

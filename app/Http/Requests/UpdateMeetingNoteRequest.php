@@ -11,7 +11,7 @@ class UpdateMeetingNoteRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         if (! $this->filled('slug')) {
-            $meetingNote = $this->route('meetingNote');
+            $meetingNote = $this->meetingNote();
 
             if ($meetingNote instanceof MeetingNote) {
                 $this->merge(['slug' => $meetingNote->slug]);
@@ -29,7 +29,7 @@ class UpdateMeetingNoteRequest extends FormRequest
      */
     public function rules(): array
     {
-        $meetingNote = $this->route('meetingNote');
+        $meetingNote = $this->meetingNote();
         $uniqueSlug = Rule::unique('meeting_notes', 'slug');
 
         if ($meetingNote instanceof MeetingNote) {
@@ -49,5 +49,20 @@ class UpdateMeetingNoteRequest extends FormRequest
             'published_at' => ['nullable', 'date'],
             'save_mode' => ['nullable', Rule::in(['draft', 'publish', 'save'])],
         ];
+    }
+
+    private function meetingNote(): ?MeetingNote
+    {
+        $meetingNote = $this->route('meetingNote');
+
+        if ($meetingNote instanceof MeetingNote) {
+            return $meetingNote;
+        }
+
+        $slug = $this->route('slug');
+
+        return is_string($slug)
+            ? MeetingNote::query()->where('slug', $slug)->first()
+            : null;
     }
 }

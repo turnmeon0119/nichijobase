@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreMeetingNoteRequest;
+use App\Http\Requests\UpdateMeetingNoteRequest;
 use App\Models\MeetingNote;
 use Illuminate\Http\JsonResponse;
 
@@ -29,6 +31,35 @@ class MeetingNoteController extends Controller
             ->firstOrFail();
 
         return response()->json(['data' => $this->format($note, true)]);
+    }
+
+    public function store(StoreMeetingNoteRequest $request): JsonResponse
+    {
+        $validated = $this->publicPayload($request->validated());
+        $note = MeetingNote::query()->create($validated);
+
+        return response()->json(['data' => $this->format($note, true)], 201);
+    }
+
+    public function update(UpdateMeetingNoteRequest $request, string $slug): JsonResponse
+    {
+        $note = MeetingNote::query()->where('slug', $slug)->firstOrFail();
+        $note->update($this->publicPayload($request->validated(), $note));
+
+        return response()->json(['data' => $this->format($note->fresh(), true)]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    private function publicPayload(array $validated, ?MeetingNote $note = null): array
+    {
+        unset($validated['save_mode']);
+        $validated['is_public'] = true;
+        $validated['published_at'] = $note?->published_at ?? now();
+
+        return $validated;
     }
 
     /**
