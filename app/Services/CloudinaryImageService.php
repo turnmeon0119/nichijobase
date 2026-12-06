@@ -16,6 +16,10 @@ class CloudinaryImageService
         $timestamp = time();
         $parameters = ['folder' => $folder, 'timestamp' => $timestamp];
 
+        if ($this->isHighEfficiencyImage($image)) {
+            $parameters['format'] = 'jpg';
+        }
+
         try {
             $response = Http::timeout(60)
                 ->retry(2, 300)
@@ -46,6 +50,15 @@ class CloudinaryImageService
             'image_url' => $response->json('secure_url'),
             'image_public_id' => $response->json('public_id'),
         ];
+    }
+
+    private function isHighEfficiencyImage(UploadedFile $image): bool
+    {
+        $extension = strtolower($image->getClientOriginalExtension());
+        $mimeType = strtolower((string) $image->getClientMimeType());
+
+        return in_array($extension, ['heic', 'heif'], true)
+            || in_array($mimeType, ['image/heic', 'image/heif', 'image/heic-sequence', 'image/heif-sequence'], true);
     }
 
     public function delete(?string $publicId): void

@@ -335,7 +335,7 @@
 
                     <label>
                         投稿者・制作者（クレジット）
-                        <input type="text" name="creator_credit" value="{{ old('creator_credit', $article?->creator_credit) }}" maxlength="255" placeholder="例：文・写真：廣澤純平">
+                        <input type="text" name="creator_credit" value="{{ old('creator_credit', $article?->creator_credit) }}" maxlength="255" placeholder="例：文：編集部 / 写真：ゲスト">
                         <span class="hint">記事一覧と記事詳細に表示されます。複数人や役割も自由に入力できます。</span>
                     </label>
 
@@ -345,8 +345,8 @@
 
                     <label>
                         アイキャッチ画像
-                        <input type="file" name="image" accept="image/jpeg,image/png,image/webp">
-                        <span class="hint">JPEG / PNG / WebP、10MBまで。横長なら1200×800前後、正方形や縦長もカード内に収まるよう表示されます。</span>
+                        <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
+                        <span class="hint">JPEG / PNG / WebP / HEIC / HEIF、10MBまで。iPhoneの写真もアップロードできます。</span>
                         @if ($article?->image_url)
                             <div class="preview">
                                 <img src="{{ $article->image_url }}" alt="">
@@ -399,8 +399,8 @@
                                         </div>
                                         <label>
                                             画像
-                                            <input class="block-image-input" type="file" name="blocks[{{ $index }}][image]" accept="image/jpeg,image/png,image/webp">
-                                            <span class="hint">差し替える場合だけ選択してください。JPEG / PNG / WebP、10MBまで。</span>
+                                            <input class="block-image-input" type="file" name="blocks[{{ $index }}][image]" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
+                                            <span class="hint">差し替える場合だけ選択してください。JPEG / PNG / WebP / HEIC / HEIF、10MBまで。</span>
                                         </label>
                                         <label class="inline-label">
                                             <span class="inline-label-title">画像下の説明</span>
@@ -479,8 +479,8 @@
                 </div>
                 <label class="image-upload-row">
                     画像
-                    <input class="block-image-input" type="file" name="blocks[__INDEX__][image]" accept="image/jpeg,image/png,image/webp">
-                    <span class="hint">JPEG / PNG / WebP、10MBまで。</span>
+                    <input class="block-image-input" type="file" name="blocks[__INDEX__][image]" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
+                    <span class="hint">JPEG / PNG / WebP / HEIC / HEIF、10MBまで。</span>
                 </label>
                 <label class="inline-label">
                     <span class="inline-label-title">画像下の説明</span>

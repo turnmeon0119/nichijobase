@@ -42,7 +42,7 @@ class StoreNewsItemRequest extends FormRequest
             'blocks.*.id' => ['nullable', 'integer'],
             'blocks.*.type' => ['required_with:blocks', Rule::in(['text', 'image'])],
             'blocks.*.body' => ['nullable', 'string'],
-            'blocks.*.image' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:'.config('uploads.image_max_kilobytes')],
+            'blocks.*.image' => ['nullable', 'file', 'mimes:'.config('uploads.image_mimes'), 'max:'.config('uploads.image_max_kilobytes')],
             'blocks.*.image_caption' => ['nullable', 'string', 'max:160'],
             'is_public' => ['sometimes', 'boolean'],
             'published_at' => ['nullable', 'date'],

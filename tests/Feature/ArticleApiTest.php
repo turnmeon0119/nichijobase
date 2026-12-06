@@ -104,6 +104,30 @@ class ArticleApiTest extends TestCase
         ]);
     }
 
+    public function test_it_accepts_an_iphone_heic_image(): void
+    {
+        $this->mock(CloudinaryImageService::class, function ($mock): void {
+            $mock->shouldReceive('upload')
+                ->once()
+                ->andReturn([
+                    'image_url' => 'https://res.cloudinary.com/demo/image/upload/iphone-photo.jpg',
+                    'image_public_id' => 'nichijobase/articles/iphone-photo',
+                ]);
+        });
+
+        $response = $this->withHeaders($this->adminHeaders())
+            ->post('/api/articles', [
+                'title' => 'iPhone写真の記事',
+                'body' => '本文テキスト',
+                'is_public' => false,
+                'image' => UploadedFile::fake()->create('iphone-photo.heic', 100, 'image/heic'),
+            ]);
+
+        $response
+            ->assertCreated()
+            ->assertJsonPath('data.image_url', 'https://res.cloudinary.com/demo/image/upload/iphone-photo.jpg');
+    }
+
     public function test_it_rejects_invalid_article_payload(): void
     {
         $response = $this->withHeaders($this->adminHeaders())->postJson('/api/articles', [

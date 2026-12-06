@@ -151,8 +151,8 @@
                                         </div>
                                         <label class="image-upload-row">
                                             画像
-                                            <input class="block-image-input" type="file" name="blocks[{{ $index }}][image]" accept="image/jpeg,image/png,image/webp">
-                                            <span class="hint">差し替える場合だけ選択してください。JPEG / PNG / WebP、10MBまで。</span>
+                                            <input class="block-image-input" type="file" name="blocks[{{ $index }}][image]" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
+                                            <span class="hint">差し替える場合だけ選択してください。JPEG / PNG / WebP / HEIC / HEIF、10MBまで。</span>
                                         </label>
                                         <label class="inline-label">
                                             <span class="inline-label-title">画像下の説明</span>
@@ -216,8 +216,8 @@
                 </div>
                 <label class="image-upload-row">
                     画像
-                    <input class="block-image-input" type="file" name="blocks[__INDEX__][image]" accept="image/jpeg,image/png,image/webp">
-                    <span class="hint">JPEG / PNG / WebP、10MBまで。</span>
+                    <input class="block-image-input" type="file" name="blocks[__INDEX__][image]" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
+                    <span class="hint">JPEG / PNG / WebP / HEIC / HEIF、10MBまで。</span>
                 </label>
                 <label class="inline-label">
                     <span class="inline-label-title">画像下の説明</span>

@@ -136,8 +136,8 @@
 
                     <label>
                         お題画像
-                        <input type="file" name="image" accept="image/png,image/jpeg,image/webp">
-                        <span class="hint">JPEG / PNG / WebP、10MBまで。未設定でも作成できます。</span>
+                        <input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/heic,image/heif,.heic,.heif">
+                        <span class="hint">JPEG / PNG / WebP / HEIC / HEIF、10MBまで。未設定でも作成できます。</span>
                     </label>
 
                     <label>
