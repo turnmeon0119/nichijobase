@@ -149,7 +149,9 @@ class AdminArticlePageTest extends TestCase
             ->assertOk()
             ->assertSee('オズ')
             ->assertSee('が☆ジェームズ')
-            ->assertSee('PeckWillMadeIt');
+            ->assertSee('PeckWillMadeIt')
+            ->assertSee('image/heic')
+            ->assertSee('HEIC・HEIF形式');
     }
 
     public function test_admin_can_edit_and_publish_article(): void
