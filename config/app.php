@@ -54,7 +54,12 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
-    'front_url' => env('FRONT_URL', 'http://localhost:3000'),
+    'front_url' => rtrim((string) env(
+        'FRONT_URL',
+        env('APP_ENV', 'production') === 'production'
+            ? 'https://nichijobase.com'
+            : 'http://localhost:3000'
+    ), '/'),
 
     /*
     |--------------------------------------------------------------------------
@@ -67,7 +72,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'Asia/Tokyo'),
 
     /*
     |--------------------------------------------------------------------------

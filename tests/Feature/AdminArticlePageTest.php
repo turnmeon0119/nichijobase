@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Article;
 use App\Models\Author;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class AdminArticlePageTest extends TestCase
@@ -54,6 +55,59 @@ class AdminArticlePageTest extends TestCase
             ->assertOk()
             ->assertSee('管理記事')
             ->assertSee('#'.$article->id);
+    }
+
+    public function test_admin_article_links_use_the_configured_frontend_url(): void
+    {
+        config(['app.front_url' => 'https://nichijobase.com']);
+
+        $article = Article::query()->create([
+            'title' => '公開ページ確認用',
+            'slug' => 'public-link-check',
+            'body' => '本文',
+            'published_at' => now(),
+            'is_public' => true,
+        ]);
+
+        $this->withSession(['admin_web_token' => config('app.admin_api_token')])
+            ->get('/admin/articles')
+            ->assertOk()
+            ->assertSee('https://nichijobase.com/articles/'.$article->slug, false);
+
+        $this->withSession(['admin_web_token' => config('app.admin_api_token')])
+            ->get('/admin/articles/'.$article->id.'/edit')
+            ->assertOk()
+            ->assertSee('https://nichijobase.com/articles/'.$article->slug, false);
+    }
+
+    public function test_current_japan_time_is_published_immediately_instead_of_scheduled(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 7, 15, 0, 0, 'Asia/Tokyo'));
+
+        try {
+            $response = $this->withSession(['admin_web_token' => config('app.admin_api_token')])
+                ->post('/admin/articles', [
+                    'title' => '日本時間で今すぐ公開',
+                    'slug' => 'publish-now-in-japan',
+                    'body' => '本文',
+                    'published_at' => '2026-12-07T15:00',
+                    'save_mode' => 'publish',
+                ]);
+
+            $article = Article::query()->where('slug', 'publish-now-in-japan')->firstOrFail();
+
+            $response->assertRedirect(route('admin.articles.edit', $article));
+            $this->assertTrue($article->is_public);
+            $this->assertFalse($article->published_at->isFuture());
+
+            $this->withSession(['admin_web_token' => config('app.admin_api_token')])
+                ->get('/admin/articles')
+                ->assertOk()
+                ->assertSee('公開中')
+                ->assertDontSee('公開予約');
+        } finally {
+            Carbon::setTestNow();
+        }
     }
 
     public function test_admin_can_move_article_to_trash(): void
