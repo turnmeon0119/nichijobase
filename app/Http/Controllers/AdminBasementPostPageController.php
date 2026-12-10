@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\BasementPost;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class AdminBasementPostPageController extends Controller
@@ -20,6 +21,22 @@ class AdminBasementPostPageController extends Controller
         $basementPost->update(['is_hidden' => true]);
 
         return back()->with('status', '投稿を非公開にしました。');
+    }
+
+    public function update(Request $request, BasementPost $basementPost): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['nullable', 'string', 'max:80'],
+            'topic' => ['required', 'string', 'max:120'],
+            'body' => ['required', 'string', 'max:5000'],
+        ]);
+
+        $basementPost->update([
+            ...$validated,
+            'name' => $validated['name'] ?: null,
+        ]);
+
+        return back()->with('status', '着想メモを更新しました。');
     }
 
     public function unhide(BasementPost $basementPost): RedirectResponse

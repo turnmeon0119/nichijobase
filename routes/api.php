@@ -25,6 +25,7 @@ Route::get('/news', [NewsItemController::class, 'index']);
 Route::get('/news/{slug}', [NewsItemController::class, 'show']);
 Route::get('/basement-posts', [BasementPostController::class, 'index']);
 Route::post('/basement-posts', [BasementPostController::class, 'store'])->middleware('throttle:10,1');
+Route::patch('/basement-posts/{basementPost}', [BasementPostController::class, 'update'])->middleware('throttle:20,1');
 Route::get('/articles/{slug}/thread', [BoardThreadController::class, 'showByArticle']);
 Route::get('/threads', [BoardThreadController::class, 'index']);
 Route::get('/threads/{thread}', [BoardThreadController::class, 'show']);

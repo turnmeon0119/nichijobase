@@ -40,6 +40,7 @@ Route::middleware('admin.web.token')->group(function (): void {
     Route::put('/admin/meetings/{meetingNote}', [AdminMeetingNotePageController::class, 'update'])->name('admin.meetings.update');
     Route::delete('/admin/meetings/{meetingNote}', [AdminMeetingNotePageController::class, 'destroy'])->name('admin.meetings.destroy');
     Route::get('/admin/basement-posts', [AdminBasementPostPageController::class, 'index'])->name('admin.basement-posts.index');
+    Route::put('/admin/basement-posts/{basementPost}', [AdminBasementPostPageController::class, 'update'])->name('admin.basement-posts.update');
     Route::patch('/admin/basement-posts/{basementPost}/hide', [AdminBasementPostPageController::class, 'hide'])->name('admin.basement-posts.hide');
     Route::patch('/admin/basement-posts/{basementPost}/unhide', [AdminBasementPostPageController::class, 'unhide'])->name('admin.basement-posts.unhide');
     Route::delete('/admin/basement-posts/{basementPost}', [AdminBasementPostPageController::class, 'destroy'])->name('admin.basement-posts.destroy');

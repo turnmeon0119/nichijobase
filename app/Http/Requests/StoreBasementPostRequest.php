@@ -15,7 +15,8 @@ class StoreBasementPostRequest extends FormRequest
     {
         return [
             'name' => ['nullable', 'string', 'max:80'],
-            'body' => ['required', 'string', 'max:500'],
+            'topic' => ['nullable', 'string', 'max:120'],
+            'body' => ['required', 'string', 'max:5000'],
         ];
     }
 }

@@ -14,6 +14,9 @@
             article { padding: 20px 0; border-bottom: 1px solid #333; }
             article:last-child { border-bottom: 0; }
             .body { margin: 8px 0 14px; color: #f7f0e7; white-space: pre-wrap; }
+            label { display: grid; gap: 7px; margin-top: 12px; color: #ccc; font-weight: 700; }
+            input, textarea { box-sizing: border-box; width: 100%; border: 1px solid #494949; border-radius: 12px; background: #101010; color: #fff; padding: 11px 12px; font: inherit; }
+            textarea { min-height: 150px; resize: vertical; line-height: 1.7; }
             button, a { font: inherit; }
             .secondary, .danger { display: inline-block; border-radius: 999px; padding: 9px 13px; cursor: pointer; text-decoration: none; }
             .secondary { border: 1px solid #555; background: transparent; color: #f7f0e7; }
@@ -25,14 +28,20 @@
         <main class="shell">
             <section class="panel">
                 <div class="topbar">
-                    <div><h1>地下室の投稿</h1><p>来訪者が置いていった一言です。</p></div>
+                    <div><h1>地下室の着想メモ</h1><p>Podcastになる前の着想と議事録を編集・整理します。</p></div>
                     <a class="secondary" href="{{ route('admin.dashboard') }}">管理トップへ</a>
                 </div>
                 @if (session('status'))<div class="status">{{ session('status') }}</div>@endif
                 @forelse ($posts as $post)
                     <article>
-                        <div class="muted">{{ $post->name ?: '匿名' }}・{{ $post->created_at->format('Y/m/d H:i') }}・{{ $post->is_hidden ? '非公開' : '公開中' }}</div>
-                        <p class="body">{{ $post->body }}</p>
+                        <div class="muted">{{ $post->created_at->format('Y/m/d H:i') }}・{{ $post->is_hidden ? '非公開' : '公開中' }}</div>
+                        <form method="POST" action="{{ route('admin.basement-posts.update', $post) }}">
+                            @csrf @method('PUT')
+                            <label>書いた人・参加者<input name="name" maxlength="80" value="{{ old('name', $post->name) }}"></label>
+                            <label>仮タイトル／議題<input name="topic" required maxlength="120" value="{{ old('topic', $post->topic ?: '無題のメモ') }}"></label>
+                            <label>着想・議事メモ<textarea name="body" required maxlength="5000">{{ old('body', $post->body) }}</textarea></label>
+                            <button class="secondary" type="submit">変更を保存</button>
+                        </form>
                         <div class="actions">
                             <form method="POST" action="{{ $post->is_hidden ? route('admin.basement-posts.unhide', $post) : route('admin.basement-posts.hide', $post) }}">
                                 @csrf @method('PATCH')
