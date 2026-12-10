@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminArticleCommentPageController;
 use App\Http\Controllers\AdminArticlePageController;
+use App\Http\Controllers\AdminBasementPostPageController;
 use App\Http\Controllers\AdminMeetingNotePageController;
 use App\Http\Controllers\AdminNewsPageController;
 use App\Http\Controllers\AdminOgiriPageController;
@@ -38,6 +39,10 @@ Route::middleware('admin.web.token')->group(function (): void {
     Route::get('/admin/meetings/{meetingNote}/edit', [AdminMeetingNotePageController::class, 'edit'])->name('admin.meetings.edit');
     Route::put('/admin/meetings/{meetingNote}', [AdminMeetingNotePageController::class, 'update'])->name('admin.meetings.update');
     Route::delete('/admin/meetings/{meetingNote}', [AdminMeetingNotePageController::class, 'destroy'])->name('admin.meetings.destroy');
+    Route::get('/admin/basement-posts', [AdminBasementPostPageController::class, 'index'])->name('admin.basement-posts.index');
+    Route::patch('/admin/basement-posts/{basementPost}/hide', [AdminBasementPostPageController::class, 'hide'])->name('admin.basement-posts.hide');
+    Route::patch('/admin/basement-posts/{basementPost}/unhide', [AdminBasementPostPageController::class, 'unhide'])->name('admin.basement-posts.unhide');
+    Route::delete('/admin/basement-posts/{basementPost}', [AdminBasementPostPageController::class, 'destroy'])->name('admin.basement-posts.destroy');
     Route::get('/admin/ogiri', [AdminOgiriPageController::class, 'index'])->name('admin.ogiri.index');
     Route::get('/admin/ogiri/create', [AdminOgiriPageController::class, 'create'])->name('admin.ogiri.create');
     Route::post('/admin/ogiri', [AdminOgiriPageController::class, 'store'])->name('admin.ogiri.store');

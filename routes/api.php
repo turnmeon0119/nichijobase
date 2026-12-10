@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\ArticleCommentController;
 use App\Http\Controllers\Api\ArticleController;
 use App\Http\Controllers\Api\ArticleReactionController;
 use App\Http\Controllers\Api\AuthorController;
+use App\Http\Controllers\Api\BasementPostController;
 use App\Http\Controllers\Api\BoardPostController;
 use App\Http\Controllers\Api\BoardThreadController;
 use App\Http\Controllers\Api\HitokotoCommentController;
@@ -24,9 +25,9 @@ Route::get('/articles/{slug}', [ArticleController::class, 'show']);
 Route::get('/news', [NewsItemController::class, 'index']);
 Route::get('/news/{slug}', [NewsItemController::class, 'show']);
 Route::get('/meeting-notes', [MeetingNoteController::class, 'index']);
-Route::post('/meeting-notes', [MeetingNoteController::class, 'store'])->middleware('throttle:10,1');
 Route::get('/meeting-notes/{slug}', [MeetingNoteController::class, 'show']);
-Route::put('/meeting-notes/{slug}', [MeetingNoteController::class, 'update'])->middleware('throttle:20,1');
+Route::get('/basement-posts', [BasementPostController::class, 'index']);
+Route::post('/basement-posts', [BasementPostController::class, 'store'])->middleware('throttle:10,1');
 Route::get('/articles/{slug}/thread', [BoardThreadController::class, 'showByArticle']);
 Route::get('/threads', [BoardThreadController::class, 'index']);
 Route::get('/threads/{thread}', [BoardThreadController::class, 'show']);
@@ -49,6 +50,9 @@ Route::post('/hitokoto/{hitokotoPost}/comments', [HitokotoCommentController::cla
 Route::post('/hitokoto/comments/{hitokotoComment}/report', [HitokotoCommentController::class, 'report'])->middleware('throttle:10,1');
 
 Route::middleware('admin.api.token')->group(function (): void {
+    Route::delete('/basement-posts/{basementPost}', [BasementPostController::class, 'destroy']);
+    Route::patch('/basement-posts/{basementPost}/hide', [BasementPostController::class, 'hide']);
+    Route::patch('/basement-posts/{basementPost}/unhide', [BasementPostController::class, 'unhide']);
     Route::post('/articles', [ArticleController::class, 'store']);
     Route::post('/ogiri/prompts', [OgiriPromptController::class, 'store']);
     Route::put('/articles/{slug}', [ArticleController::class, 'update']);

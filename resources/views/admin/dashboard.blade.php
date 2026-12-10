@@ -113,8 +113,12 @@
                         <span>お知らせ・更新情報・イベント告知を作成します。</span>
                     </a>
                     <a class="link" href="{{ route('admin.meetings.index') }}">
-                        <strong>地下室・ミーティング記録</strong>
-                        <span>Podcastになる前の話し合いと決定事項を記録します。</span>
+                        <strong>ミーティング記録</strong>
+                        <span>内部用の話し合いと決定事項を記録します。</span>
+                    </a>
+                    <a class="link" href="{{ route('admin.basement-posts.index') }}">
+                        <strong>地下室の投稿管理</strong>
+                        <span>来訪者が地下室に残した一言を確認・非公開・削除します。</span>
                     </a>
                     <a class="link" href="{{ route('admin.board.index') }}">
                         <strong>掲示板管理</strong>

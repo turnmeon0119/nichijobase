@@ -73,10 +73,10 @@ class MeetingNoteTest extends TestCase
         $this->withSession(['admin_web_token' => config('app.admin_api_token')])
             ->get('/admin')
             ->assertOk()
-            ->assertSee('地下室・ミーティング記録');
+            ->assertSee('ミーティング記録');
     }
 
-    public function test_basement_can_publish_and_edit_a_meeting_note_without_admin_token(): void
+    public function test_public_cannot_publish_or_edit_meeting_notes(): void
     {
         $payload = [
             'title' => '地下室から投稿した会議',
@@ -87,37 +87,21 @@ class MeetingNoteTest extends TestCase
             'stage' => 'planning',
         ];
 
-        $created = $this->postJson('/api/meeting-notes', $payload)
-            ->assertCreated()
-            ->assertJsonPath('data.title', '地下室から投稿した会議')
-            ->assertJsonPath('data.summary', '収録前に話したことです。');
-
-        $slug = $created->json('data.slug');
-        $note = MeetingNote::query()->where('slug', $slug)->firstOrFail();
-        $this->assertTrue($note->is_public);
-        $this->assertNotNull($note->published_at);
-
-        $this->putJson('/api/meeting-notes/'.$slug, [
+        $this->postJson('/api/meeting-notes', $payload)->assertMethodNotAllowed();
+        $this->putJson('/api/meeting-notes/not-publicly-editable', [
             ...$payload,
             'title' => '編集した会議タイトル',
             'summary' => '編集後の内容です。',
-        ])
-            ->assertOk()
-            ->assertJsonPath('data.title', '編集した会議タイトル')
-            ->assertJsonPath('data.summary', '編集後の内容です。');
-
-        $this->getJson('/api/meeting-notes/'.$slug)
-            ->assertOk()
-            ->assertJsonPath('data.summary', '編集後の内容です。');
+        ])->assertMethodNotAllowed();
     }
 
-    public function test_custom_domain_can_submit_meeting_notes_across_origins(): void
+    public function test_custom_domain_can_submit_basement_posts_across_origins(): void
     {
         $this->withHeaders([
             'Origin' => 'https://nichijobase.com',
             'Access-Control-Request-Method' => 'POST',
             'Access-Control-Request-Headers' => 'content-type',
-        ])->options('/api/meeting-notes')
+        ])->options('/api/basement-posts')
             ->assertNoContent()
             ->assertHeader('Access-Control-Allow-Origin', 'https://nichijobase.com')
             ->assertHeader('Access-Control-Allow-Methods', 'POST');
