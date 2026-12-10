@@ -31,7 +31,7 @@ class MeetingNoteTest extends TestCase
         $this->assertSame('podcast', $note->slug);
     }
 
-    public function test_public_api_lists_and_shows_published_meeting_notes(): void
+    public function test_public_api_does_not_expose_meeting_notes(): void
     {
         MeetingNote::query()->create([
             'title' => '公開ミーティング',
@@ -54,17 +54,8 @@ class MeetingNoteTest extends TestCase
             'is_public' => false,
         ]);
 
-        $this->getJson('/api/meeting-notes')
-            ->assertOk()
-            ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.slug', 'open-meeting')
-            ->assertJsonMissing(['summary' => '話した内容です。']);
-
-        $this->getJson('/api/meeting-notes/open-meeting')
-            ->assertOk()
-            ->assertJsonPath('data.summary', '話した内容です。')
-            ->assertJsonPath('data.decisions', '決定事項です。');
-
+        $this->getJson('/api/meeting-notes')->assertNotFound();
+        $this->getJson('/api/meeting-notes/open-meeting')->assertNotFound();
         $this->getJson('/api/meeting-notes/draft-meeting')->assertNotFound();
     }
 
@@ -87,12 +78,12 @@ class MeetingNoteTest extends TestCase
             'stage' => 'planning',
         ];
 
-        $this->postJson('/api/meeting-notes', $payload)->assertMethodNotAllowed();
+        $this->postJson('/api/meeting-notes', $payload)->assertNotFound();
         $this->putJson('/api/meeting-notes/not-publicly-editable', [
             ...$payload,
             'title' => '編集した会議タイトル',
             'summary' => '編集後の内容です。',
-        ])->assertMethodNotAllowed();
+        ])->assertNotFound();
     }
 
     public function test_custom_domain_can_submit_basement_posts_across_origins(): void
