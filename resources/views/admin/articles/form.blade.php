@@ -581,7 +581,7 @@
                 authorStatus.classList.remove('is-error');
 
                 try {
-                    const response = await fetch(@json(route('admin.authors.quick-store')), {
+                    const response = await fetch(@json(route('admin.authors.quick-store', [], false)), {
                         method: 'POST',
                         headers: {
                             'Accept': 'application/json',

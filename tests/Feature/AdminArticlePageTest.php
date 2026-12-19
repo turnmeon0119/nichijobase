@@ -199,7 +199,7 @@ class AdminArticlePageTest extends TestCase
 
     public function test_article_form_lists_registered_authors(): void
     {
-        $this->withSession(['admin_web_token' => config('app.admin_api_token')])
+        $response = $this->withSession(['admin_web_token' => config('app.admin_api_token')])
             ->get('/admin/articles/create')
             ->assertOk()
             ->assertSee('オズ')
@@ -210,6 +210,8 @@ class AdminArticlePageTest extends TestCase
             ->assertDontSee('補足クレジット')
             ->assertSee('image/heic')
             ->assertSee('HEIC・HEIF形式');
+
+        $this->assertSame('/admin/authors/quick', route('admin.authors.quick-store', [], false));
     }
 
     public function test_admin_can_edit_and_publish_article(): void
