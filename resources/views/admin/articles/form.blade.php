@@ -116,6 +116,36 @@
                 font-size: 0.85rem;
                 font-weight: normal;
             }
+            .author-tools {
+                display: block;
+                margin-top: 10px;
+            }
+            .author-quick-add {
+                display: none;
+                margin-top: 12px;
+                padding: 16px;
+                border: 1px solid #d4d4d8;
+                border-radius: 14px;
+                background: #fafafa;
+            }
+            .author-quick-add.is-open {
+                display: block;
+            }
+            .author-quick-add .grid {
+                align-items: flex-end;
+            }
+            .author-quick-add label {
+                margin-bottom: 0;
+            }
+            .author-quick-add-status {
+                margin: 10px 0 0;
+                color: #265c34;
+                font-size: 0.9rem;
+                font-weight: normal;
+            }
+            .author-quick-add-status.is-error {
+                color: #8c1d18;
+            }
             .save-note {
                 margin: 6px 0 18px;
                 padding: 14px 16px;
@@ -335,20 +365,36 @@
 
                     <label>
                         投稿者
-                        <select name="author_id">
+                        <select id="article-author" name="author_id">
                             <option value="">選択してください</option>
                             @foreach ($authors as $author)
                                 <option value="{{ $author->id }}" @selected((string) old('author_id', $article?->author_id) === (string) $author->id)>{{ $author->name }}</option>
                             @endforeach
                         </select>
                         <span class="hint">公開ページでは「by 投稿者名」と表示され、投稿者別の記事一覧へリンクします。</span>
+                        <span class="author-tools">
+                            <button class="secondary" type="button" data-toggle-author-add>＋ 新しい投稿者を追加</button>
+                        </span>
                     </label>
 
-                    <label>
-                        補足クレジット（任意）
-                        <input type="text" name="creator_credit" value="{{ old('creator_credit', $article?->creator_credit) }}" maxlength="255" placeholder="例：写真：ゲスト">
-                        <span class="hint">過去記事との互換用です。投稿者を選択した場合、公開ページでは投稿者名が優先されます。</span>
-                    </label>
+                    <section class="author-quick-add" data-author-add-panel aria-label="新しい投稿者を追加">
+                        <div class="grid">
+                            <label>
+                                新しい投稿者名
+                                <input id="new-author-name" type="text" maxlength="255" placeholder="例：新しい投稿者">
+                            </label>
+                            <label>
+                                URL用ID（任意）
+                                <input id="new-author-slug" type="text" maxlength="255" placeholder="例：new-author">
+                                <span class="hint">空欄なら自動作成します。</span>
+                            </label>
+                        </div>
+                        <div class="actions">
+                            <button class="primary" type="button" data-create-author>登録して選択</button>
+                            <button class="secondary" type="button" data-cancel-author-add>閉じる</button>
+                        </div>
+                        <p class="author-quick-add-status" data-author-add-status aria-live="polite"></p>
+                    </section>
 
                     @if ($article)
                         <p class="hint">記事URL：<code>{{ $article->slug }}</code></p>
@@ -503,6 +549,82 @@
         @include('shared.image-upload-limits')
 
         <script>
+            const authorSelect = document.getElementById('article-author');
+            const authorPanel = document.querySelector('[data-author-add-panel]');
+            const authorNameInput = document.getElementById('new-author-name');
+            const authorSlugInput = document.getElementById('new-author-slug');
+            const authorStatus = document.querySelector('[data-author-add-status]');
+            const createAuthorButton = document.querySelector('[data-create-author]');
+
+            document.querySelector('[data-toggle-author-add]')?.addEventListener('click', () => {
+                authorPanel?.classList.toggle('is-open');
+                authorNameInput?.focus();
+            });
+
+            document.querySelector('[data-cancel-author-add]')?.addEventListener('click', () => {
+                authorPanel?.classList.remove('is-open');
+                authorStatus.textContent = '';
+            });
+
+            createAuthorButton?.addEventListener('click', async () => {
+                const name = authorNameInput.value.trim();
+
+                if (name === '') {
+                    authorStatus.textContent = '投稿者名を入力してください。';
+                    authorStatus.classList.add('is-error');
+                    authorNameInput.focus();
+                    return;
+                }
+
+                createAuthorButton.disabled = true;
+                authorStatus.textContent = '登録しています…';
+                authorStatus.classList.remove('is-error');
+
+                try {
+                    const response = await fetch(@json(route('admin.authors.quick-store')), {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value,
+                        },
+                        body: JSON.stringify({
+                            name,
+                            slug: authorSlugInput.value.trim(),
+                        }),
+                    });
+                    const payload = await response.json();
+
+                    if (!response.ok) {
+                        const message = Object.values(payload.errors ?? {}).flat()[0]
+                            ?? payload.message
+                            ?? '投稿者を登録できませんでした。';
+                        throw new Error(message);
+                    }
+
+                    const option = new Option(payload.author.name, String(payload.author.id), true, true);
+                    authorSelect.add(option);
+                    authorNameInput.value = '';
+                    authorSlugInput.value = '';
+                    authorStatus.textContent = '投稿者を登録し、選択しました。';
+                    authorPanel.classList.remove('is-open');
+                } catch (error) {
+                    authorStatus.textContent = error.message;
+                    authorStatus.classList.add('is-error');
+                } finally {
+                    createAuthorButton.disabled = false;
+                }
+            });
+
+            [authorNameInput, authorSlugInput].forEach((input) => {
+                input?.addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                        createAuthorButton?.click();
+                    }
+                });
+            });
+
             const blocksRoot = document.getElementById('article-blocks');
             let blockIndex = {{ $blocks->count() }};
             let activeBlock = null;

@@ -35,6 +35,7 @@ class AdminArticlePageTest extends TestCase
             ->assertOk()
             ->assertSee('管理トップ')
             ->assertSee('記事管理')
+            ->assertSee('投稿者管理')
             ->assertSee('掲示板管理')
             ->assertSee('大喜利管理');
     }
@@ -204,6 +205,9 @@ class AdminArticlePageTest extends TestCase
             ->assertSee('オズ')
             ->assertSee('が☆ジェームズ')
             ->assertSee('PeckWillMadeIt')
+            ->assertSee('新しい投稿者を追加')
+            ->assertSee('登録して選択')
+            ->assertDontSee('補足クレジット')
             ->assertSee('image/heic')
             ->assertSee('HEIC・HEIF形式');
     }
